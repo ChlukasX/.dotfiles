@@ -11,6 +11,14 @@ warn()  { echo -e "${YELLOW}[warn]${NC}  $*"; }
 error() { echo -e "${RED}[error]${NC} $*"; }
 plan()  { echo -e "${BLUE}[plan]${NC}  $*"; }
 
+# Prebuilt binaries installed on Ubuntu/Debian (apt) instead of the outdated
+# apt packages. Bump the URLs here when a new version is released.
+LOCAL_BIN="$HOME/.local/bin"
+LOCAL_OPT="$HOME/.local/opt"
+NVIM_URL="https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-linux-x86_64.tar.gz"
+TREESITTER_URL="https://github.com/tree-sitter/tree-sitter/releases/download/v0.27.2/tree-sitter-linux-x64.gz"
+LAZYGIT_URL="https://github.com/jesseduffield/lazygit/releases/download/v0.66.3/lazygit_0.66.3_linux_x86_64.tar.gz"
+
 OS=""
 WM=""
 NVIDIA=false
@@ -38,7 +46,7 @@ Options:
 
 Excludable names:
   shared:  repo, packages, nvim, wezterm, tmux, zsh, claude
-  linux:   i3, i3status, hypr, waybar, sway, swaylock, wofi, fuzzel, dunst, nvidia,
+  linux:   binaries (apt only), i3, i3status, hypr, waybar, sway, swaylock, wofi, fuzzel, dunst, nvidia,
            wm-packages, host-packages, greetd
   macos:   homebrew, aerospace
 EOF
@@ -234,6 +242,35 @@ install_greetd() {
     info "greetd enabled — takes effect on next boot"
 }
 
+# Installs nvim, tree-sitter and lazygit from prebuilt release binaries into
+# ~/.local (no sudo). Used on apt systems where the packaged versions are too old.
+install_binaries_apt() {
+    local tmp
+    tmp=$(mktemp -d)
+    mkdir -p "$LOCAL_BIN" "$LOCAL_OPT"
+
+    info "Installing neovim from $NVIM_URL"
+    curl -fsSL "$NVIM_URL" -o "$tmp/nvim.tar.gz"
+    rm -rf "$LOCAL_OPT/nvim-linux-x86_64"
+    tar -xzf "$tmp/nvim.tar.gz" -C "$LOCAL_OPT"
+    ln -sf "$LOCAL_OPT/nvim-linux-x86_64/bin/nvim" "$LOCAL_BIN/nvim"
+
+    info "Installing tree-sitter from $TREESITTER_URL"
+    curl -fsSL "$TREESITTER_URL" | gunzip > "$tmp/tree-sitter"
+    install -m755 "$tmp/tree-sitter" "$LOCAL_BIN/tree-sitter"
+
+    info "Installing lazygit from $LAZYGIT_URL"
+    curl -fsSL "$LAZYGIT_URL" | tar -xz -C "$tmp" lazygit
+    install -m755 "$tmp/lazygit" "$LOCAL_BIN/lazygit"
+
+    rm -rf "$tmp"
+    info "Installed: $("$LOCAL_BIN/nvim" --version | head -1), $("$LOCAL_BIN/tree-sitter" --version), lazygit $("$LOCAL_BIN/lazygit" --version | sed -n 's/.*, version=\([^,]*\),.*/\1/p')"
+    case ":$PATH:" in
+        *":$LOCAL_BIN:"*) ;;
+        *) warn "$LOCAL_BIN is not on PATH; add it in your shell rc." ;;
+    esac
+}
+
 install_homebrew() {
     if command -v brew &>/dev/null; then
         info "Homebrew already installed. Updating..."
@@ -333,6 +370,9 @@ main() {
         run_step "packages" "install packages via detected package manager (pacman/apt/dnf)" install_packages_linux
         info "Machine type: $HOST"
         run_step "host-packages" "install packages/pkgs.$HOST.<mgr>" install_packages_linux "$HOST"
+        if [ "$(detect_pkg_manager)" = "apt" ]; then
+            run_step "binaries" "install nvim, tree-sitter, lazygit prebuilt binaries into ~/.local" install_binaries_apt
+        fi
         link_wm
     else
         run_step "homebrew" "install/update Homebrew" install_homebrew
