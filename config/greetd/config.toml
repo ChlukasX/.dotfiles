@@ -1,0 +1,11 @@
+# greetd + tuigreet (replaces KDE's plasma-login-manager)
+# Installed to /etc/greetd/config.toml by: scripts/config.sh --linux --wm=hypr --greetd
+
+[terminal]
+vt = 1
+
+[default_session]
+# start-hyprland is Hyprland's wrapper with crash watchdog (same as the session file).
+# --remember-session lets you pick another session (e.g. Plasma while it is still installed) with F3.
+command = "tuigreet --time --remember --remember-session --asterisks --sessions /usr/share/wayland-sessions --cmd start-hyprland"
+user = "greeter"

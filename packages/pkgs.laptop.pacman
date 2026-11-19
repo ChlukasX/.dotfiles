@@ -1,0 +1,4 @@
+# Laptop-only. Installed when the machine is detected as a laptop.
+brightnessctl
+batsignal
+power-profiles-daemon

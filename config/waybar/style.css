@@ -1,5 +1,16 @@
+/* OLED-friendly: true black bar, dim text, no bright static blocks.
+   The active workspace is marked by a thin underline instead of a filled button.
+   Toggle the bar with SUPER+SHIFT+P (Hyprland) when you want zero static pixels. */
+
+@define-color bg      #000000;
+@define-color fg      #8a8a8a;
+@define-color subtle  #4a4a4a;
+@define-color accent  #3d6b73;
+@define-color warn    #a08050;
+@define-color crit    #9a4a46;
+
 * {
-  font-family: monospace;
+  font-family: "0xProto Nerd Font", monospace;
   font-size: 10pt;
   border-radius: 0;
   border: none;
@@ -7,86 +18,55 @@
 }
 
 window#waybar {
-  background: #21252b;
-  color: #abb2bf;
-  min-height: 32px;
+  background: @bg;
+  color: @fg;
+  min-height: 28px;
 }
 
-#cpu, #memory, #network, #backlight,
-#battery, #pulseaudio, #clock {
+#cpu, #memory, #network, #backlight, #battery,
+#pulseaudio, #clock, #idle_inhibitor, #language, #mpris, #window {
   padding: 0 10px;
 }
 
-#tray {
-    padding: 8 8px;
-}
+#tray { padding: 0 8px; }
+#tray > .passive { -gtk-icon-effect: dim; }
+#tray > .needs-attention { -gtk-icon-effect: highlight; }
 
-#tray > .passive {
-    -gtk-icon-effect: dim;
-}
+#mpris.stopped { padding: 0; }
+#mpris.paused  { color: @subtle; }
 
-#tray > .needs-attention {
-    -gtk-icon-effect: highlight;
-    background-color: #e06c75;
-}
+#idle_inhibitor.activated { color: @warn; }
 
-#language {
-    padding: 10 10px;
-}
-
-#mpris {
+#mode, #submap {
   padding: 0 10px;
-  color: #98c379;
-}
-
-#mpris.paused {
-  color: #abb2bf;
-}
-
-#mpris.stopped {
-  padding: 0;
-}
-
-#mode {
-  padding: 0 10px;
-  background: #e06c75;
-  color: #282c34;
-  font-weight: bold;
+  color: @warn;
 }
 
 #workspaces button {
-  padding: 0 10px;
-  min-height: 32px;
-  background: #21252b;
-  color: #abb2bf;
-  border-radius: 0;
-  border: none;
+  padding: 0 8px;
+  min-width: 20px;
+  background: transparent;
+  color: @subtle;
   box-shadow: none;
-  min-width: 24px;
+  border-bottom: 2px solid transparent;
 }
 
 #workspaces button.focused,
 #workspaces button.active {
-  background: #61afef;
-  color: #282c34;
+  color: @fg;
+  border-bottom: 2px solid @accent;
 }
 
 #workspaces button.urgent {
-  background: #e06c75;
-  color: #282c34;
+  color: @crit;
+  border-bottom: 2px solid @crit;
 }
 
 #workspaces button:hover {
-  background: #3e4451;
-  border-radius: 0;
+  background: #111111;
   box-shadow: none;
 }
 
-#window {
-  padding: 0 10px;
-  color: #abb2bf;
-}
-
-#battery.warning  { color: #e5c07b; }
-#battery.critical { color: #e06c75; }
-#battery.charging { color: #98c379; }
+#battery.warning  { color: @warn; }
+#battery.critical { color: @crit; }
+#battery.charging { color: @accent; }

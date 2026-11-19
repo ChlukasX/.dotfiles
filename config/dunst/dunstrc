@@ -1,7 +1,7 @@
 [global]
     ### Display
-    monitor = 0
-    follow = none
+    # follow the focused monitor so notifications do not always sit on the same pixels
+    follow = mouse
 
     ### Geometry
     width = 320
@@ -25,14 +25,14 @@
     horizontal_padding = 12
     text_icon_padding = 10
     frame_width = 1
-    frame_color = "#3e4451"
+    frame_color = "#1e1e1e"
     gap_size = 4
     separator_color = frame
     sort = yes
     corner_radius = 0
 
     ### Text
-    font = monospace 10
+    font = 0xProto Nerd Font 10
     line_height = 4
     markup = full
     format = "<b>%s</b>\n%b"
@@ -57,8 +57,8 @@
     history_length = 20
 
     ### Misc
-    dmenu = /usr/bin/wofi --dmenu
-    browser = /usr/bin/zen-browser
+    dmenu = /usr/bin/fuzzel --dmenu --prompt "action> "
+    browser = /usr/bin/xdg-open
     always_run_script = true
     title = Dunst
     class = Dunst
@@ -73,20 +73,22 @@
     mouse_middle_click = do_action, close_current
     mouse_right_click = close_all
 
+# OLED: black background, dim text, nothing stays on screen forever
 [urgency_low]
-    background = "#21252b"
-    foreground = "#abb2bf"
-    frame_color = "#3e4451"
+    background = "#000000"
+    foreground = "#7a7a7a"
+    frame_color = "#1e1e1e"
     timeout = 4
 
 [urgency_normal]
-    background = "#21252b"
-    foreground = "#abb2bf"
-    frame_color = "#61afef"
+    background = "#000000"
+    foreground = "#a8a8a8"
+    frame_color = "#3d6b73"
     timeout = 6
 
 [urgency_critical]
-    background = "#21252b"
-    foreground = "#e06c75"
-    frame_color = "#e06c75"
-    timeout = 0
+    background = "#000000"
+    foreground = "#c07070"
+    frame_color = "#9a4a46"
+    # expires after 60s; dunstctl history-pop (SUPER+N) brings it back
+    timeout = 60

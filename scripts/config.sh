@@ -14,6 +14,8 @@ plan()  { echo -e "${BLUE}[plan]${NC}  $*"; }
 OS=""
 WM=""
 NVIDIA=false
+GREETD=false
+HOST=""
 DRY_RUN=false
 EXCLUDE=()
 
@@ -28,13 +30,16 @@ Exactly one OS flag is required:
 Options:
   --wm=<i3|hypr|sway>          Window manager to link (Linux only)
   --nvidia                     Install sway-nvidia session (Linux + --wm=sway only)
+  --greetd                     Switch login manager to greetd + tuigreet (Linux + --wm=hypr only, sudo)
+  --host=<desktop|laptop>      Override machine detection (default: from DMI chassis / battery)
   --exclude=<name>[,<name>…]   Skip named steps/links (repeatable, comma-separated)
   --dry-run, -n                 Print what would run without making changes
   -h, --help                    Show this help
 
 Excludable names:
   shared:  repo, packages, nvim, wezterm, tmux, zsh
-  linux:   i3, i3status, hypr, waybar, sway, swaylock, wofi, dunst, nvidia
+  linux:   i3, i3status, hypr, waybar, sway, swaylock, wofi, fuzzel, dunst, nvidia,
+           wm-packages, host-packages, greetd
   macos:   homebrew, aerospace
 EOF
 }
@@ -59,6 +64,8 @@ while [ $# -gt 0 ]; do
             ;;
         --wm=*)     WM="${1#--wm=}" ;;
         --nvidia)   NVIDIA=true ;;
+        --greetd)   GREETD=true ;;
+        --host=*)   HOST="${1#--host=}" ;;
         --exclude=*)
             IFS=',' read -ra parts <<< "${1#--exclude=}"
             EXCLUDE+=("${parts[@]}")
@@ -93,6 +100,28 @@ fi
 if $NVIDIA && { [ "$OS" != "linux" ] || [ "$WM" != "sway" ]; }; then
     error "--nvidia is only valid with --linux --wm=sway"
     exit 1
+fi
+
+if $GREETD && { [ "$OS" != "linux" ] || [ "$WM" != "hypr" ]; }; then
+    error "--greetd is only valid with --linux --wm=hypr"
+    exit 1
+fi
+
+if [ -n "$HOST" ] && [ "$HOST" != "desktop" ] && [ "$HOST" != "laptop" ]; then
+    error "Unknown --host value: $HOST (expected desktop or laptop)"
+    exit 1
+fi
+
+# Same logic as config/hypr/conf/host.lua and config/hypr/scripts/is-laptop.sh
+detect_host() {
+    case "$(cat /sys/class/dmi/id/chassis_type 2>/dev/null)" in
+        8|9|10|11|14|30|31|32) echo laptop; return ;;
+    esac
+    if compgen -G "/sys/class/power_supply/BAT*" >/dev/null; then echo laptop; else echo desktop; fi
+}
+
+if [ "$OS" = "linux" ] && [ -z "$HOST" ]; then
+    HOST="$(detect_host)"
 fi
 
 safe_link() {
@@ -159,17 +188,18 @@ detect_pkg_manager() {
     else echo "unknown"; fi
 }
 
+# install_packages_linux [list]  ->  packages/pkgs[.list].<pacman|apt|dnf>
 install_packages_linux() {
-    local pkgfile=""
+    local list="${1:-}"
     local mgr
     mgr=$(detect_pkg_manager)
 
-    case "$mgr" in
-        pacman) pkgfile="$DOTFILES/packages/pkgs.pacman" ;;
-        apt)    pkgfile="$DOTFILES/packages/pkgs.apt"    ;;
-        dnf)    pkgfile="$DOTFILES/packages/pkgs.dnf"    ;;
-        *)      warn "Unknown package manager, skipping package install."; return ;;
-    esac
+    if [ "$mgr" = "unknown" ]; then
+        warn "Unknown package manager, skipping package install."
+        return
+    fi
+
+    local pkgfile="$DOTFILES/packages/pkgs${list:+.$list}.$mgr"
 
     if [ ! -f "$pkgfile" ]; then
         warn "No package list found at $pkgfile — skipping."
@@ -186,6 +216,19 @@ install_packages_linux() {
         apt)    sudo apt update && echo "$pkgs" | xargs sudo apt install -y ;;
         dnf)    echo "$pkgs" | xargs sudo dnf install -y ;;
     esac
+}
+
+install_greetd() {
+    info "Installing greetd config to /etc/greetd/config.toml (sudo)"
+    sudo install -Dm644 "$DOTFILES/config/greetd/config.toml" /etc/greetd/config.toml
+    local current
+    current=$(basename "$(readlink /etc/systemd/system/display-manager.service 2>/dev/null)" 2>/dev/null || true)
+    if [ -n "$current" ] && [ "$current" != "greetd.service" ]; then
+        info "Disabling current display manager: $current"
+        sudo systemctl disable "$current"
+    fi
+    sudo systemctl enable greetd.service
+    info "greetd enabled — takes effect on next boot"
 }
 
 install_homebrew() {
@@ -234,8 +277,15 @@ link_wm() {
             safe_link "i3status" "$DOTFILES/config/i3status" "$CONFIG/i3status"
             ;;
         hypr)
+            run_step "wm-packages" "install packages/pkgs.hypr.<mgr>" install_packages_linux hypr
             safe_link "hypr"   "$DOTFILES/config/hypr"   "$CONFIG/hypr"
             safe_link "waybar" "$DOTFILES/config/waybar" "$CONFIG/waybar"
+            safe_link "fuzzel" "$DOTFILES/config/fuzzel" "$CONFIG/fuzzel"
+            safe_link "dunst"  "$DOTFILES/config/dunst"  "$CONFIG/dunst"
+
+            if $GREETD; then
+                run_step "greetd" "install greetd config, switch display manager to greetd" install_greetd
+            fi
             ;;
         sway)
             safe_link "sway"     "$DOTFILES/config/sway"     "$CONFIG/sway"
@@ -269,13 +319,15 @@ link_configs() {
 main() {
     if $DRY_RUN; then
         plan "Dry run — no changes will be made."
-        plan "OS=$OS WM=${WM:-none} NVIDIA=$NVIDIA EXCLUDE=(${EXCLUDE[*]:-none})"
+        plan "OS=$OS HOST=${HOST:-n/a} WM=${WM:-none} NVIDIA=$NVIDIA GREETD=$GREETD EXCLUDE=(${EXCLUDE[*]:-none})"
     fi
 
     run_step "repo" "git fetch + pull --ff-only" update_repo
 
     if [ "$OS" = "linux" ]; then
         run_step "packages" "install packages via detected package manager (pacman/apt/dnf)" install_packages_linux
+        info "Machine type: $HOST"
+        run_step "host-packages" "install packages/pkgs.$HOST.<mgr>" install_packages_linux "$HOST"
         link_wm
     else
         run_step "homebrew" "install/update Homebrew" install_homebrew

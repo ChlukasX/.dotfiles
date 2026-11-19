@@ -1,0 +1,7 @@
+# Desktop-only (gaming PC). Installed when the machine is detected as a desktop.
+steam
+gamemode
+lib32-gamemode
+gamescope
+mangohud
+ddcutil                       # control monitor brightness over DDC/CI
