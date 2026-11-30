@@ -1,0 +1,1 @@
+# Linux-only shell config. Sourced from zshrc when $OSTYPE is linux*.
