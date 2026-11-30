@@ -311,13 +311,13 @@ link_configs() {
     info "Linking configs..."
     safe_link "nvim"    "$DOTFILES/config/nvim"            "$CONFIG/nvim"
     safe_link "wezterm" "$DOTFILES/config/wezterm"         "$CONFIG/wezterm"
-    safe_link "tmux"    "$DOTFILES/config/tmux/.tmux.conf" "$HOME/.tmux.conf"
-    safe_link "zsh"     "$DOTFILES/config/zsh/.zshrc"      "$HOME/.zshrc"
+    safe_link "tmux"    "$DOTFILES/config/tmux/tmux.conf"   "$HOME/.tmux.conf"
+    safe_link "zsh"     "$DOTFILES/config/zsh/zshrc"       "$HOME/.zshrc"
     safe_link "claude"  "$DOTFILES/config/claude/settings.json" "$HOME/.claude/settings.json"
     safe_link "claude"  "$DOTFILES/config/claude/statusline.sh" "$HOME/.claude/statusline.sh"
 
     if [ "$OS" = "macos" ]; then
-        safe_link "aerospace" "$DOTFILES/config/aerospace/.aerospace.toml" "$HOME/.aerospace.toml"
+        safe_link "aerospace" "$DOTFILES/config/aerospace/aerospace.toml" "$HOME/.aerospace.toml"
     fi
 }
 
