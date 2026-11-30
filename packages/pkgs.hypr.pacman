@@ -1,0 +1,51 @@
+# Hyprland session (installed with --wm=hypr). Arch/CachyOS only.
+
+# Compositor + ecosystem
+hyprland
+hypridle
+hyprlock
+hyprpolkitagent
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk        # file picker for the portal
+
+# Login manager (enable with --greetd)
+greetd
+greetd-tuigreet
+
+# Bar, launcher, notifications
+waybar
+fuzzel
+dunst
+libnotify
+
+# Clipboard + screenshots
+wl-clipboard
+cliphist
+hyprshot
+grim
+slurp
+jq
+
+# Tray applets + system
+network-manager-applet
+blueman
+wiremix
+udiskie
+keepassxc
+playerctl
+
+# Files
+thunar
+thunar-volman
+thunar-archive-plugin
+gvfs                          # trash, mounts, network in thunar
+tumbler                       # thumbnails
+
+# Theming without KDE/GNOME
+qt5-wayland
+qt6-wayland
+qt6ct
+nwg-look
+adw-gtk-theme
+papirus-icon-theme
+ttf-0xproto-nerd
