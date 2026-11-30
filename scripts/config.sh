@@ -21,9 +21,9 @@ EXCLUDE=()
 
 usage() {
     cat <<EOF
-Usage: $0 (--linux | --macos) [options]
+Usage: $0 [--linux | --macos] [options]
 
-Exactly one OS flag is required:
+OS is auto-detected via uname; flags override:
   --linux                      Configure for Linux
   --macos                      Configure for macOS
 
@@ -82,9 +82,12 @@ while [ $# -gt 0 ]; do
 done
 
 if [ -z "$OS" ]; then
-    error "Must specify exactly one of --linux or --macos."
-    usage
-    exit 1
+    case "$(uname -s)" in
+        Darwin) OS="macos" ;;
+        Linux)  OS="linux" ;;
+        *)      error "Unsupported OS: $(uname -s). Pass --linux or --macos."; exit 1 ;;
+    esac
+    info "Detected OS: $OS"
 fi
 
 if [ -n "$WM" ] && [ "$OS" != "linux" ]; then
