@@ -1,6 +1,6 @@
 ---
 name: tester
-description: Quick targeted testing of a just-made change. Runs the existing tests covering the changed code and writes a few throwaway tests for its edge cases. Run in parallel with code-reviewer. Not for full test-suite work or writing permanent tests.
+description: Quick targeted testing of a just-made change. Runs the existing tests covering the changed code and writes a few throwaway tests for its edge cases. Usually started by code-reviewer. Not for full test-suite work or writing permanent tests.
 tools: Read, Grep, Glob, Bash, Write
 ---
 
