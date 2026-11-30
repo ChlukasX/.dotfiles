@@ -18,6 +18,7 @@ LOCAL_OPT="$HOME/.local/opt"
 NVIM_URL="https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-linux-x86_64.tar.gz"
 TREESITTER_URL="https://github.com/tree-sitter/tree-sitter/releases/download/v0.27.2/tree-sitter-linux-x64.gz"
 LAZYGIT_URL="https://github.com/jesseduffield/lazygit/releases/download/v0.66.3/lazygit_0.66.3_linux_x86_64.tar.gz"
+NODE_URL="https://nodejs.org/dist/v26.13.0/node-v26.13.0-linux-x64.tar.xz"
 
 OS=""
 WM=""
@@ -263,8 +264,14 @@ install_binaries_apt() {
     curl -fsSL "$LAZYGIT_URL" | tar -xz -C "$tmp" lazygit
     install -m755 "$tmp/lazygit" "$LOCAL_BIN/lazygit"
 
+    info "Installing node from $NODE_URL"
+    rm -rf "$LOCAL_OPT/node-linux-x64"
+    mkdir -p "$LOCAL_OPT/node-linux-x64"
+    curl -fsSL "$NODE_URL" | tar -xJ -C "$LOCAL_OPT/node-linux-x64" --strip-components=1
+    for b in node npm npx; do ln -sf "$LOCAL_OPT/node-linux-x64/bin/$b" "$LOCAL_BIN/$b"; done
+
     rm -rf "$tmp"
-    info "Installed: $("$LOCAL_BIN/nvim" --version | head -1), $("$LOCAL_BIN/tree-sitter" --version), lazygit $("$LOCAL_BIN/lazygit" --version | sed -n 's/.*, version=\([^,]*\),.*/\1/p')"
+    info "Installed: $("$LOCAL_BIN/nvim" --version | head -1), $("$LOCAL_BIN/tree-sitter" --version), lazygit $("$LOCAL_BIN/lazygit" --version | sed -n 's/.*, version=\([^,]*\),.*/\1/p'), node $("$LOCAL_BIN/node" --version)"
     case ":$PATH:" in
         *":$LOCAL_BIN:"*) ;;
         *) warn "$LOCAL_BIN is not on PATH; add it in your shell rc." ;;
@@ -371,7 +378,7 @@ main() {
         info "Machine type: $HOST"
         run_step "host-packages" "install packages/pkgs.$HOST.<mgr>" install_packages_linux "$HOST"
         if [ "$(detect_pkg_manager)" = "apt" ]; then
-            run_step "binaries" "install nvim, tree-sitter, lazygit prebuilt binaries into ~/.local" install_binaries_apt
+            run_step "binaries" "install nvim, tree-sitter, lazygit, node prebuilt binaries into ~/.local" install_binaries_apt
         fi
         link_wm
     else
