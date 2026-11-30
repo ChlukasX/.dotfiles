@@ -359,6 +359,8 @@ link_configs() {
     safe_link "zsh"     "$DOTFILES/config/zsh/zshrc"       "$HOME/.zshrc"
     safe_link "claude"  "$DOTFILES/config/claude/settings.json" "$HOME/.claude/settings.json"
     safe_link "claude"  "$DOTFILES/config/claude/statusline.sh" "$HOME/.claude/statusline.sh"
+    safe_link "claude"  "$DOTFILES/config/claude/agents"        "$HOME/.claude/agents"
+    safe_link "claude"  "$DOTFILES/config/claude/rules"         "$HOME/.claude/rules"
 
     if [ "$OS" = "macos" ]; then
         safe_link "aerospace" "$DOTFILES/config/aerospace/aerospace.toml" "$HOME/.aerospace.toml"
