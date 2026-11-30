@@ -1,0 +1,124 @@
+{
+    "env": {
+        "DISABLE_TELEMETRY": "1",
+        "DISABLE_ERROR_REPORTING": "1",
+        "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1",
+        "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
+        "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "3",
+        "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "85"
+    },
+    "permissions": {
+        "deny": [
+            "Bash(curl *|*sh*)",
+            "Bash(dd *)",
+            "Bash(mkfs *)",
+            "Bash(rm -fr *)",
+            "Bash(rm -rf *)",
+            "Bash(sudo *)",
+            "Bash(wget *| bash*)",
+            "Bash(wget *|*sh*)",
+            "Bash(wget *|bash*)",
+            "Edit(~/.bashrc)",
+            "Edit(~/.ssh/**)",
+            "Edit(~/.zshrc)",
+            "Read(**/.env*)",
+            "Read(~/.aws/**)",
+            "Read(~/.azure/**)",
+            "Read(~/.config/gcloud/**)",
+            "Read(~/.config/gh/**)",
+            "Read(~/.docker/config.json)",
+            "Read(~/.gem/credentials)",
+            "Read(~/.git-credentials)",
+            "Read(~/.gnupg/**)",
+            "Read(~/.kube/**)",
+            "Read(~/.netrc)",
+            "Read(~/.npm/**)",
+            "Read(~/.npmrc)",
+            "Read(~/.pypirc)",
+            "Read(~/.ssh/**)",
+            "Read(~/.terraform.d/**)",
+            "Read(~/Library/Application Support/**/electrum*/**)",
+            "Read(~/Library/Application Support/**/exodus*/**)",
+            "Read(~/Library/Application Support/**/metamask*/**)",
+            "Read(~/Library/Application Support/**/phantom*/**)",
+            "Read(~/Library/Application Support/**/solflare*/**)",
+            "Read(~/Library/Keychains/**)"
+        ],
+        "ask": [
+            "Bash(git push --force*)",
+            "Bash(git push *--force*)",
+            "Bash(git reset --hard*)"
+        ],
+        "allow": [
+            "Read",
+            "Glob",
+            "Grep",
+            "Bash(ls *)",
+            "Bash(cat *)",
+            "Bash(head *)",
+            "Bash(tail *)",
+            "Bash(wc *)",
+            "Bash(file *)",
+            "Bash(stat *)",
+            "Bash(pwd)",
+            "Bash(which *)",
+            "Bash(rg *)",
+            "Bash(grep *)",
+            "Bash(diff *)",
+            "Bash(du *)",
+            "Bash(df *)",
+            "Bash(jq *)",
+            "Bash(git status*)",
+            "Bash(git diff*)",
+            "Bash(git log*)",
+            "Bash(git show*)",
+            "Bash(git blame*)",
+            "Bash(git branch --show-current)"
+        ]
+    },
+    "enabledPlugins": {
+        "caveman@caveman": true,
+        "ponytail@ponytail": true,
+        "clangd-lsp@claude-plugins-official": true
+    },
+    "extraKnownMarketplaces": {
+        "caveman": {
+            "source": {
+                "source": "github",
+                "repo": "JuliusBrussee/caveman"
+            }
+        },
+        "ponytail": {
+            "source": {
+                "source": "github",
+                "repo": "DietrichGebert/ponytail"
+            }
+        }
+    },
+    "spinnerVerbs": {
+        "mode": "append",
+        "verbs": [
+            "Bit my Bot",
+            "Taking over world! Muhahaha!",
+            "Hallucinating responsibly",
+            "Pretending to think",
+            "Confidently guessing",
+            "Blaming the context window",
+            "Consulting my imagination",
+            "Speedrunning your tech debt",
+            "Overthinking this",
+            "Apologizing in advance",
+            "Vibing with your codebase",
+            "Submitting my best guess"
+        ]
+    },
+    "theme": "dark",
+    "tui": "fullscreen",
+    "sandbox": {
+        "enabled": true
+    },
+    "statusLine": {
+        "type": "command",
+        "command": "~/.claude/statusline.sh"
+    }
+}

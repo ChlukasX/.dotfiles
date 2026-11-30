@@ -33,7 +33,7 @@ Options:
   -h, --help                    Show this help
 
 Excludable names:
-  shared:  repo, packages, nvim, wezterm, tmux, zsh
+  shared:  repo, packages, nvim, wezterm, tmux, zsh, claude
   linux:   i3, i3status, hypr, waybar, sway, swaylock, wofi, dunst, nvidia
   macos:   homebrew, aerospace
 EOF
@@ -260,6 +260,8 @@ link_configs() {
     safe_link "wezterm" "$DOTFILES/config/wezterm"         "$CONFIG/wezterm"
     safe_link "tmux"    "$DOTFILES/config/tmux/.tmux.conf" "$HOME/.tmux.conf"
     safe_link "zsh"     "$DOTFILES/config/zsh/.zshrc"      "$HOME/.zshrc"
+    safe_link "claude"  "$DOTFILES/config/claude/settings.json" "$HOME/.claude/settings.json"
+    safe_link "claude"  "$DOTFILES/config/claude/statusline.sh" "$HOME/.claude/statusline.sh"
 
     if [ "$OS" = "macos" ]; then
         safe_link "aerospace" "$DOTFILES/config/aerospace/.aerospace.toml" "$HOME/.aerospace.toml"
