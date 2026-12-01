@@ -362,7 +362,7 @@ link_configs() {
     safe_link "claude"  "$DOTFILES/config/claude/agents"        "$HOME/.claude/agents"
     safe_link "claude"  "$DOTFILES/config/claude/rules"         "$HOME/.claude/rules"
     safe_link "claude"  "$DOTFILES/config/claude/hooks"         "$HOME/.claude/hooks"
-    safe_link "claude"  "$DOTFILES/config/claude/skills/handoff" "$HOME/.claude/skills/handoff"
+    safe_link "claude"  "$DOTFILES/config/claude/skills"        "$HOME/.claude/skills"
 
     if [ "$OS" = "macos" ]; then
         safe_link "aerospace" "$DOTFILES/config/aerospace/aerospace.toml" "$HOME/.aerospace.toml"
